@@ -1,11 +1,11 @@
 # Thành viên và phân công · Day 28 Track 3
 
-- Tên nhóm:
-- Mã nhóm (ghi giống hệt trong `TEAM.txt`):
+- Tên nhóm: Lê Quý Toàn (Bài cá nhân · L3B)
+- Mã nhóm (ghi giống hệt trong `TEAM.txt`): TOAN-202603941
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| | | | |
+| Lê Quý Toàn | 202603941 | P1–P5 | Làm cá nhân toàn bộ CP0–CP6: `starter/*.py`, sửa `product/*.py`, báo cáo `submission/*`, demo & cá nhân (`INDIVIDUAL/202603941.md`) |
 
 | Mã | Vai | Dẫn chặng | Việc chính |
 | --- | --- | --- | --- |
