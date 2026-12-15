@@ -33,4 +33,4 @@ python -c "import json; from logix.gen import load_slice; from logix.harness imp
 
 ## Video dự phòng
 
-_(điền)_
+- Link Google Drive (78 giây, quay đủ 5 nhịp live `contracts` → `C-006` → `C-021` + `ST1` → `evaluate.py` → `READY`): https://drive.google.com/file/d/1M5n6wmQ2AglGnmH3T4xzxTalz-w7IDGa/view?usp=drivesdk
