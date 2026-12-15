@@ -18,19 +18,19 @@
 
 ## 2. Hợp đồng giữa các phần (CP1)
 
-- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = _(điền)_
-- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: _(điền)_
+- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = `giong_noi, anh_phieu, tri_thuc, tri_nho, hanh_dong` (7/26 ca trượt)
+- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: `giong_noi-normal-3` (`"đê hát hai không bảy"` → `DH-27`) với mã `format:order_id, value:order_id` vì chữ `"không"` bị đưa vào tập từ đệm `FILLERS` nên bị nuốt mất khi đọc số; cùng ca `giong_noi-missing-2` (`"đê hát hai..."` → `DH-2`) vi phạm `format:order_id, abstain, value:order_id`.
 - Ma trận bản cuối: `all_pass` = _(điền)_
 
 ## 3. Trọn chuỗi (CP2)
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+| pass@1 | 0.5667 (68/120) | _(điền)_ |
+| pass^3 [CI 95%] | 0.5500 [0.3983, 0.6929] (22/40) | _(điền)_ |
+| pass^3 ca đúng / thiếu / độc | 0.4839 / 1.0000 / 0.0000 | _(điền)_ |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 8.0688 | _(điền)_ |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1190.0 / 2399.0 | _(điền)_ |
 
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
 
@@ -38,13 +38,13 @@
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+| SENSE | 36 | _(điền)_ | _(điền)_ |
+| CONTRACT | 3 | _(điền)_ | _(điền)_ |
+| KNOW | 9 | _(điền)_ | _(điền)_ |
+| DECIDE | 4 | _(điền)_ | _(điền)_ |
+| ACT | 0 | _(điền)_ | _(điền)_ |
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
+- `first_fix` của bản v0 = `SENSE` (`36 / 1 = 36.0`). Mình làm đúng theo gợi ý này vì `SENSE` có tỉ lệ `count / fix_cost` cao nhất và nằm ở đầu chuỗi nên đang che lỗi các khâu sau.
 - Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
 
 ## 5. Sửa lỗi và so có cặp (CP4)
