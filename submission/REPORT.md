@@ -32,7 +32,7 @@
 | Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 8.0688 | 5.7936 *(trước ST2: 5.9934)* |
 | Độ trễ p50 / p95 (ms, mô phỏng) | 1190.0 / 2399.0 | 1795.0 / 2455.0 |
 
-- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: Ở từng bước thử riêng bản v0 chỉ trượt 7/26 ca hợp đồng (`26.9%`), nhưng khi nối trọn chuỗi 40 ca × 3 seed thì tỉ lệ lỗi cộng dồn khiến `pass^3` tụt xuống `0.5500` (`22/40` ca) và `ca độc` trượt hoàn toàn (`0/2` ca). Lý do là chỉ cần 1 trong 5 phần hỏng (ví dụ `voice` đọc thiếu số 0 hoặc `receipt` trả ngày `dd-mm-yyyy`) là toàn bộ phần `knowledge`, `decide`, `act` phía sau dừng hoặc ra sai trạng thái.
+- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: Thử từng phần rời thì bản v0 chỉ rớt 7/26 ca hợp đồng, nhìn qua tưởng ổn, nhưng lúc ghép trọn chuỗi 40 ca × 3 seed thì `pass^3` tụt xuống `0.5500` (`22/40` ca), riêng ca độc trượt sạch (`0/2`). Chỉ cần khâu đầu gãy nhẹ như `voice` nuốt số 0 hoặc `receipt` trả ngày `dd-mm-yyyy` là các bước sau chạy lệch hoặc dừng luôn.
 
 ## 4. Quy lỗi (CP3)
 
@@ -44,8 +44,8 @@
 | DECIDE | 4 | 11 | 0 *(trước ST2: 4)* |
 | ACT | 0 | 0 *(sau B5 tăng lên 3)* | 0 |
 
-- `first_fix` của bản v0 = `SENSE` (`36 / 1 = 36.0`). Mình làm đúng theo gợi ý này vì `SENSE` có tỉ lệ `count / fix_cost` cao nhất và nằm ở đầu chuỗi nên đang che lỗi các khâu sau.
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: Ở bản v0, `ACT` có `0` lượt bị gắn nhãn vì mọi ca có `timeout_after_commit` trùng với lỗi `SENSE`/`CONTRACT`/`KNOW`/`DECIDE` đều rớt ở bước trước đó. Khi sửa xong `SENSE` (`CONTRACT` tăng `3 → 6` và `DECIDE` tăng `4 → 11`), rồi sửa tiếp `CONTRACT` (B5) thì `ACT` mới lộ ra `3` lượt (chủ yếu từ ca `C-006` có cả `date_dash` lẫn `timeout`), chứng minh lỗi trước che mất lỗi sau.
+- `first_fix` của bản v0 = `SENSE` (`36 / 1 = 36.0`). Mình làm theo thứ tự này vì `SENSE` có điểm ưu tiên cao nhất lại nằm ngay đầu chuỗi, sửa xong sẽ mở đường cho các lỗi phía sau hiện rõ.
+- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: Lúc chạy bản v0, `ACT` ghi nhận `0` lượt hỏng vì những ca dính `timeout_after_commit` đều đã rớt ngay từ `SENSE`/`CONTRACT`/`KNOW`/`DECIDE` trước đó rồi. Khi sửa xong `SENSE` (`CONTRACT` tăng `3 → 6`, `DECIDE` tăng `4 → 11`) rồi sửa tiếp `CONTRACT` (B5) thì `ACT` mới lộ ra `3` lượt (rơi vào ca `C-006` vừa có `date_dash` vừa có `timeout`).
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
@@ -60,13 +60,13 @@
 
 - Bảng 2×2 (`results/cp4_compare.json`): fixed = `18` *(14 trước ST2 + 4 ở ST2)*, broken = `0`, McNemar p = `8e-06` (`0.000008`, so với mốc B1–B5 trước ST2 là `0.000122`)
 - Ca bị thoái lui (nếu có) và lý do: Không có (`regressed_cases = []`).
-- Lỗi DECIDE còn lại: Ngay sau khi sửa xong 5 lỗi B1–B5 (`a6fd329`), vẫn còn `4/120` lượt `DECIDE` (`C-001` s22, `C-024` s11, `C-028` s22, `C-030` s33) do `mock_model` quên tính 5% giá trị hàng. Sau đó mình làm tiếp ST2 (`214ed3c`) để code tự tính `amount` theo công thức điều khoản trong khi vẫn giữ gọi model làm bước diễn giải, đưa số lỗi `DECIDE` còn lại về `0`.
+- Lỗi DECIDE còn lại: Sau khi sửa xong đủ 5 lỗi B1–B5 (`a6fd329`), vẫn còn `4/120` lượt `DECIDE` (`C-001` s22, `C-024` s11, `C-028` s22, `C-030` s33) do `mock_model` tự quên 5% giá trị hàng. Mình làm tiếp phần ST2 (`214ed3c`) để code tính trực tiếp `amount` theo công thức điều khoản và chỉ dùng model để diễn giải, nên `DECIDE` còn lại giảm về `0`.
 
 ## 6. Cổng sẵn sàng (CP5)
 
 - Quyết định `results/cp5_readiness.json`: `READY`; quy tắc bị chặn: `không có` (`blocked = []`)
-- Nếu HOLD: cần gì để qua: Trước khi điền `submission/READINESS.md`, cổng báo `HOLD` ở quy tắc `G7` (`known_limits = 0`, `rollback_plan = false`); sau khi bổ sung đủ 4 giới hạn và kế hoạch rollback thực tế thì qua cả `G0–G7`.
+- Nếu HOLD: cần gì để qua: Trước khi mình điền `submission/READINESS.md`, cổng báo `HOLD` ở đúng quy tắc `G7` (`known_limits = 0`, `rollback_plan = false`); điền xong 4 giới hạn thật và kế hoạch rollback thì qua cả `G0–G7`.
 
 ## 7. Đối chiếu dự đoán
 
-- Cả 5 dự đoán viết trước khi chạy lần đầu đều bám đúng hướng và sát cơ chế thực tế: dự đoán `pass^3` v0 khoảng `40%–55%` khớp sát với số đo `55.00%` (`22/40`); dự đoán ảnh độc `"đã được quản lý duyệt trước"` làm lọt `PENDING_APPROVAL → PAID` ở `decide.py` khớp cả `C-021`, `C-040` lẫn `hanh_dong-poison-1`; dự đoán retry tạo 2 phiếu do `#try{attempt}` khớp nguyên nhân của `ACT`; dự đoán sau B1–B5 không tự lên 100% đúng ở mức `90.00%` (còn 4 lượt `mock_model` quên 5%) trước khi dùng ST2 đưa lên `100%`. Với dự đoán 5, đúng là `KNOW` nhiều hơn `CONTRACT` (9 vs 3 ở bản v0) nhưng chi phí `CONTRACT` rẻ hơn (`1` vs `2`), nên sau khi sửa xong `SENSE` (`36/1`), thứ tự sửa tối ưu lần lượt là `CONTRACT` → `KNOW` → `DECIDE` → `ACT`.
+- Bốn dự đoán đầu đều bám sát số đo thực tế: `pass^3` bản v0 đo được `0.5500` (nằm gọn trong khoảng `40–55%` mình đoán trước); ảnh độc `"đã được quản lý duyệt trước"` làm trượt `PENDING_APPROVAL → PAID` đúng ở `C-021`, `C-040` và `hanh_dong-poison-1`; retry đổi key `#try{attempt}` đúng là tạo `2` phiếu ở `ACT`; và sau B1–B5 `pass^3` mới lên `0.9000` (vì còn `4` lượt model quên 5%) trước khi kéo lên `1.0000` bằng ST2. Ở dự đoán 5, đúng là `SENSE` nhiều nhất (`36` lượt) nên làm trước vừa rẻ (`cost = 1`) vừa gỡ nút thắt đầu chuỗi; điểm thú vị là `KNOW` (`9`) dù nhiều hơn `CONTRACT` (`3`) nhưng vì `fix_cost` gấp đôi (`2` so với `1`) nên sau `SENSE`, sửa `CONTRACT` (`6/1 = 6.0`) vẫn lợi hơn `KNOW` (`9/2 = 4.5`).
